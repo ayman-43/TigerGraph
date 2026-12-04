@@ -1,15 +1,15 @@
 # Building GraphSentinel: from a fraud alert to an investigation
 
-Published for the Hacker House Goa 2026 TigerGraph trial. Read the formatted
+Built as a mini project. Read the formatted
 version at <https://ayman-43.github.io/TigerGraph/blog/>, inspect the
 [20-case benchmark](https://ayman-43.github.io/TigerGraph/), or open the
-[interactive investigator](https://graphsentinel-hhgoa-demo.onrender.com/).
+[interactive investigator](https://graphsentinel-kappa.vercel.app/).
 
 A fraud model can say “look here.” It cannot tell an analyst whether a customer changed devices, several customers share an origin, a disputed charge resembles previous behavior, or a block would harm an innocent cardholder. GraphSentinel turns a trigger into a bounded investigation with evidence, uncertainty, and a policy-routed next action.
 
 ## The dataset forced the design
 
-The supplied HHGOA IEEE data has 590,742 transactions, 144,432 identity records, 5,565 closed cases, and 20 benchmark triggers. It deliberately omits a direct fraud label on the transactions to investigate. It also has no merchant ID or per-transaction card ID. That last point matters: I could not honestly build a `Transaction -> Merchant` edge or assign every transaction to `C12345-K2` by guessing from issuer attributes. The HHGOA graph therefore connects customers to transactions through the supplied `customer_id`, and connects cards to transactions only where the case pack or closed cases explicitly name that link.
+The supplied IEEE fraud dataset has 590,742 transactions, 144,432 identity records, 5,565 closed cases, and 20 benchmark triggers. It deliberately omits a direct fraud label on the transactions to investigate. It also has no merchant ID or per-transaction card ID. That last point matters: I could not honestly build a `Transaction -> Merchant` edge or assign every transaction to `C12345-K2` by guessing from issuer attributes. The graph therefore connects customers to transactions through the supplied `customer_id`, and connects cards to transactions only where the case pack or closed cases explicitly name that link.
 
 ## The graph is the evidence substrate
 

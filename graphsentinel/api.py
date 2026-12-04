@@ -170,7 +170,7 @@ def create_app(graph: GraphPort, store: CaseStore, mode: str, summarizer: OpenAI
         page = (ui.parent / "blog.html").read_text(encoding="utf-8")
         page = page.replace('href="../static/', 'href="/static/')
         page = page.replace('href="../"', 'href="/benchmark"')
-        page = page.replace('href="https://graphsentinel-hhgoa-demo.onrender.com"', 'href="/"')
+        page = page.replace('href="https://graphsentinel-kappa.vercel.app"', 'href="/"')
         return HTMLResponse(page)
 
     return api

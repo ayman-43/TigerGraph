@@ -10,10 +10,10 @@
 </head>
 <body class="blog-page">
   <header class="topbar blog-topbar">
-    <a class="brand" href="../"><span class="brand-mark">◇</span><span><strong>GraphSentinel</strong><small>HHGOA 2026 · TECHNICAL BLOG</small></span></a>
+    <a class="brand" href="../"><span class="brand-mark">◇</span><span><strong>GraphSentinel</strong><small>MINI PROJECT · TECHNICAL BLOG</small></span></a>
     <nav class="blog-nav" aria-label="Article links">
       <a href="../">20-case benchmark</a>
-      <a href="https://graphsentinel-hhgoa-demo.onrender.com">Live UI</a>
+      <a href="https://graphsentinel-kappa.vercel.app">Live UI</a>
       <a href="https://github.com/ayman-43/TigerGraph">Source</a>
     </nav>
   </header>
@@ -21,11 +21,11 @@
   <main class="article-shell">
     <article>
       <header class="article-hero">
-        <span class="eyebrow">TIGERGRAPH AGENTIC FRAUD INVESTIGATION · HHGOA 2026</span>
+        <span class="eyebrow">TIGERGRAPH AGENTIC FRAUD INVESTIGATION · MINI PROJECT</span>
         <h1>Building GraphSentinel: from a fraud alert to an investigation</h1>
         <p class="dek">A graph-grounded investigation system that turns uncertain transaction signals into attributable evidence, explicit uncertainty, and a policy-routed next action.</p>
-        <div class="article-meta"><span>By Saksham Sharma</span><span>September 2026</span><span>12 minute read</span></div>
-        <div class="hero-links"><a class="primary-link" href="https://graphsentinel-hhgoa-demo.onrender.com">Open the investigator</a><a href="../">Inspect all 20 cases</a></div>
+        <div class="article-meta"><span>By Saksham Sharma</span><span>Built as a mini project</span><span>September 2026</span><span>12 minute read</span></div>
+        <div class="hero-links"><a class="primary-link" href="https://graphsentinel-kappa.vercel.app">Open the investigator</a><a href="../">Inspect all 20 cases</a></div>
       </header>
 
       <section class="lead-card">
@@ -42,7 +42,7 @@
 
       <section id="dataset">
         <span class="section-number">02</span><h2>The dataset forced the design</h2>
-        <p>The supplied HHGOA IEEE data contains 590,742 transactions, 144,432 identity records, 5,565 closed cases, and 20 benchmark triggers. It deliberately omits a direct fraud label for the transactions under investigation.</p>
+        <p>The supplied IEEE fraud dataset contains 590,742 transactions, 144,432 identity records, 5,565 closed cases, and 20 benchmark triggers. It deliberately omits a direct fraud label for the transactions under investigation.</p>
         <p>It also contains no merchant identifier and no verified card identifier on every transaction. I therefore did not invent <code>Transaction → Merchant</code> edges or assign transactions to physical cards by guessing from issuer attributes. Customers connect to transactions through the supplied <code>customer_id</code>; card-to-transaction relationships exist only where the case pack or closed cases explicitly provide them.</p>
         <aside class="callout"><strong>Design rule:</strong> when the data does not support an edge, the graph must preserve that uncertainty rather than manufacture a cleaner story.</aside>
       </section>
@@ -56,7 +56,7 @@
 
       <section id="tigergraph">
         <span class="section-number">04</span><h2>How TigerGraph is used</h2>
-        <p>The HHGOA graph model represents customers, cards, transactions, detailed device profiles, email domains, billing regions, closed cases, investigation cases, and evidence. Five allowlisted GSQL queries answer bounded investigation questions:</p>
+        <p>The graph model represents customers, cards, transactions, detailed device profiles, email domains, billing regions, closed cases, investigation cases, and evidence. Five allowlisted GSQL queries answer bounded investigation questions:</p>
         <ul><li>retrieve a transaction and its customer and identity context;</li><li>inspect the customer’s bounded transaction window;</li><li>find other customers sharing a detailed device profile;</li><li>retrieve related closed cases and explicitly known cards;</li><li>retrieve transactions connected to historical cases.</li></ul>
         <p>The GraphRAG layer does not dump raw rows into a language model. It converts retrieval results into evidence packages containing a claim, source, query reference, real entity identifiers, and strength. Historical outcomes are supporting context, never labels for the current transaction.</p>
         <p>The repository includes the GSQL schema, queries, idempotent importer, graph retrieval adapter, MCP tools, and case writeback verification path. The committed benchmark run was produced with the reproducible offline data index and transparently records <code>written_to_graph: false</code>. Live GSQL compilation and writeback still require a connected TigerGraph endpoint.</p>
