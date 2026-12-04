@@ -4,7 +4,7 @@ import re
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -164,5 +164,13 @@ def create_app(graph: GraphPort, store: CaseStore, mode: str, summarizer: OpenAI
     @api.get("/benchmark", include_in_schema=False)
     def benchmark_page():
         return FileResponse(ui.parent / "benchmark.html")
+
+    @api.get("/blog", include_in_schema=False)
+    def blog_page():
+        page = (ui.parent / "blog.html").read_text(encoding="utf-8")
+        page = page.replace('href="../static/', 'href="/static/')
+        page = page.replace('href="../"', 'href="/benchmark"')
+        page = page.replace('href="https://graphsentinel-hhgoa-demo.onrender.com"', 'href="/"')
+        return HTMLResponse(page)
 
     return api
