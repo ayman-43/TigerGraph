@@ -20,7 +20,7 @@ Then open `http://127.0.0.1:8765/`. The Pages workflow rebuilds this artifact
 on every push to `main`.
 
 The public preview is live at
-[1sakshm.github.io/TigerGraph](https://1sakshm.github.io/TigerGraph/).
+[ayman-43.github.io/TigerGraph](https://ayman-43.github.io/TigerGraph/).
 It is a static review of committed benchmark outputs. The case files still
 state `written_to_graph=false` until the live TigerGraph benchmark is run.
 
@@ -33,7 +33,7 @@ fixture as synthetic. The container listens on `$PORT` and exposes
 `GET /api/health` for host health checks.
 
 The `container.yml` workflow builds and smoke-tests this image on GitHub Actions,
-then publishes `ghcr.io/1sakshm/graphsentinel:latest` and a commit-SHA tag. A
+then publishes `ghcr.io/ayman-43/graphsentinel:latest` and a commit-SHA tag. A
 container host can run the image with a persistent `/data` volume. Building an
 image in CI does not itself provide a continuously running web service.
 
@@ -49,7 +49,7 @@ dataset and DuckDB index are excluded from the image.
 
 ### Get a Python host with Render
 
-Use the [Deploy to Render link](https://render.com/deploy?repo=https://github.com/1sakshm/TigerGraph)
+Use the [Deploy to Render link](https://render.com/deploy?repo=https://github.com/ayman-43/TigerGraph)
 and sign in or create a Render account. Review the `graphsentinel-hhgoa-demo`
 web service from `render.yaml`, select a workspace, and approve the Blueprint.
 Render builds the Dockerfile, checks `/api/health`, and provides an `onrender.com`

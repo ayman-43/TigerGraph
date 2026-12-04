@@ -40,7 +40,7 @@ def build(root: Path, output: Path) -> None:
     )
     page = page.replace(
         '<a class="header-link" href="/">Live investigator</a>',
-        '<a class="header-link" href="https://github.com/1sakshm/TigerGraph">Read-only preview · source</a>',
+        '<a class="header-link" href="https://github.com/ayman-43/TigerGraph">Read-only preview · source</a>',
     )
     (output / "index.html").write_text(page, encoding="utf-8")
     shutil.copyfile(root / "frontend" / "blog.html", blog / "index.html")
