@@ -32,8 +32,8 @@ the benchmark viewer, all 20 answer files, and traces. It defaults to
 fixture as synthetic. The container listens on `$PORT` and exposes
 `GET /api/health` for host health checks.
 
-The `container.yml` workflow builds and smoke-tests this image on GitHub Actions,
-then publishes `ghcr.io/ayman-43/graphsentinel:latest` and a commit-SHA tag. A
+The `container.yml` workflow builds and smoke-tests this image on GitHub Actions;
+it does not publish it to a registry. A
 container host can run the image with a persistent `/data` volume. Building an
 image in CI does not itself provide a continuously running web service.
 

@@ -16,7 +16,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   build:
@@ -26,11 +25,11 @@ jobs:
       - name: Build image
         run: |
           docker build \
-            --tag ghcr.io/ayman-43/graphsentinel:latest \
-            --tag ghcr.io/ayman-43/graphsentinel:${GITHUB_SHA} .
+            --tag graphsentinel:latest \
+            --tag graphsentinel:${GITHUB_SHA} .
       - name: Smoke-test API and bundled benchmark
         run: |
-          docker run -d --name graphsentinel -p 8000:8000 ghcr.io/ayman-43/graphsentinel:latest
+          docker run -d --name graphsentinel -p 8000:8000 graphsentinel:latest
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8000/api/health > /tmp/health.json; then break; fi
             sleep 1
@@ -46,7 +45,3 @@ jobs:
           assert len(cases) == 20
           print('healthy synthetic investigator; 20 bundled benchmark cases')
           PY
-      - name: Log in to GitHub Container Registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-      - name: Publish image
-        run: docker push ghcr.io/ayman-43/graphsentinel --all-tags
