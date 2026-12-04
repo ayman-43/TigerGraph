@@ -1,0 +1,234 @@
+================================================================================
+                           PROJECT SYNOPSIS
+================================================================================
+
+
+1. TITLE OF THE PROJECT
+--------------------------------------------------------------------------------
+
+   GraphSentinel: AI-Powered Fraud Investigation System
+
+
+================================================================================
+2. TEAM MEMBERS
+================================================================================
+
+   +----+----------------------+--------------+
+   | No | Name                 | USN          |
+   +----+----------------------+--------------+
+   |  1 | Ayman Dehalvi        | 2BU24AD020   |
+   |  2 | Hamdan Khan Pathan   | 2BU24AD031   |
+   |  3 | Izhar Bagewadi       | 2BU24AD035   |
+   |  4 | Mohammed Asif        | 2BU25AD405   |
+   +----+----------------------+--------------+
+
+
+================================================================================
+3. PROBLEM STATEMENT / OBJECTIVE
+================================================================================
+
+   Financial fraud is one of the most significant and growing challenges in
+   the banking and digital payments ecosystem. Traditional rule-based fraud
+   detection systems generate large volumes of false positives and fail to
+   detect sophisticated, coordinated fraud patterns that span multiple
+   accounts, devices, and geographic regions.
+
+   Core Problem:
+   A machine learning model can flag a suspicious transaction, but it cannot
+   explain why it is suspicious, who else might be involved, or what action
+   should be taken -- especially when fraud rings span multiple customers
+   sharing device fingerprints, email domains, or billing regions.
+
+   Objectives:
+
+   (a) Build an evidence-driven fraud investigation system that goes beyond
+       a single model score to uncover connected fraud patterns using graph
+       relationships.
+
+   (b) Leverage TigerGraph as a graph database to model and traverse
+       relationships between Customers, Cards, Transactions, Devices, and
+       Email Domains.
+
+   (c) Implement a bounded investigation pipeline that gathers structured
+       evidence, records uncertainty, and proposes policy-compliant actions.
+
+   (d) Provide a deterministic policy engine that routes investigative
+       actions (e.g., Block Card, File SAR Report) to the appropriate human
+       approval tier without allowing an AI to execute banking actions on
+       its own.
+
+   (e) Build an analyst-facing UI that enables human oversight, evidence
+       review, and case-based decision making.
+
+
+================================================================================
+4. METHODOLOGY / TECHNOLOGY TO BE USED
+================================================================================
+
+
+4.1 ARCHITECTURE OVERVIEW
+--------------------------------------------------------------------------------
+
+   The system follows a bounded, state-machine investigation pipeline:
+
+   Step 1 : Trigger
+            A flagged transaction ID is received as input.
+
+   Step 2 : Graph Retrieval
+            Installed GSQL queries run on TigerGraph to fetch transaction
+            context, customer history, device neighbors, and prior cases.
+
+   Step 3 : Evidence Ledger
+            All retrieved facts are stored as structured evidence items
+            with source, query reference, and real entity IDs.
+
+   Step 4 : Risk & Uncertainty Assessment
+            Risk probability (suspiciousness) and evidence confidence
+            (completeness) are computed as transparent heuristics.
+
+   Step 5 : Deterministic Policy Engine
+            Proposed actions are classified and routed:
+            - Auto    : Low-risk automatic actions
+            - L1      : Human review for declines / card blocks up to $2,500
+            - L2      : Senior analyst for large blocks or SAR filing
+
+   Step 6 : Human Approval Gate
+            Analyst reviews evidence and approves or rejects the action.
+
+   Step 7 : Case Writeback
+            The complete investigation is persisted back to TigerGraph
+            and SQLite for future reference.
+
+
+4.2 TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+
+   +---------------------+---------------------------------+------------------------------+
+   | Category            | Technology / Tool               | Purpose                      |
+   +---------------------+---------------------------------+------------------------------+
+   | Graph Database      | TigerGraph                      | Core graph storage           |
+   | Query Language      | GSQL                            | Multi-hop graph queries      |
+   | Backend Framework   | Python 3.11+, FastAPI           | Investigation engine & API   |
+   | AI / LLM (Optional) | OpenAI GPT                      | Evidence summarization only  |
+   | Offline Index       | DuckDB                          | Local reproducible benchmark |
+   | Case Persistence    | SQLite                          | Investigation case history   |
+   | Data Validation     | Pydantic                        | Input models & contracts     |
+   | Frontend / UI       | HTML, CSS, JavaScript           | Analyst dashboard            |
+   | Containerization    | Docker                          | Portable deployment          |
+   | Deployment          | Render.com / GitHub Pages       | Cloud hosting & preview      |
+   | Testing             | pytest                          | Automated test suite         |
+   +---------------------+---------------------------------+------------------------------+
+
+
+4.3 GRAPH SCHEMA AND RELATIONSHIPS
+--------------------------------------------------------------------------------
+
+   Vertex Types (Nodes):
+
+   +-------------------+-------------------------------------------------------+
+   | Vertex            | Description                                           |
+   +-------------------+-------------------------------------------------------+
+   | Customer          | Bank customer with identity attributes                |
+   | Card              | Payment card owned by a customer                      |
+   | Transaction       | Financial transaction record                          |
+   | DeviceProfile     | Stable fingerprint hash of device attributes          |
+   | EmailDomain       | Email domain used in a transaction                    |
+   | BillingRegion     | Geographic billing region of a transaction            |
+   | ClosedCase        | Historical closed fraud case                          |
+   | InvestigationCase | Active or completed investigation                     |
+   | CaseEvidence      | Structured evidence item linked to an investigation   |
+   +-------------------+-------------------------------------------------------+
+
+   Edge Types (Relationships):
+
+   +------------------+-------------------+-------------------+----------------------+
+   | Edge             | From              | To                | Meaning              |
+   +------------------+-------------------+-------------------+----------------------+
+   | OWNS             | Customer          | Card              | Customer owns card   |
+   | MADE             | Customer          | Transaction       | Customer made txn    |
+   | CARD_TX          | Card              | Transaction       | Card used in txn     |
+   | FROM_DEVICE      | Transaction       | DeviceProfile     | Txn from device      |
+   | PURCHASER_EMAIL  | Transaction       | EmailDomain       | Purchaser email used |
+   | RECIPIENT_EMAIL  | Transaction       | EmailDomain       | Recipient email used |
+   | BILLED_IN        | Transaction       | BillingRegion     | Txn billing region   |
+   | CLOSED_CUSTOMER  | ClosedCase        | Customer          | Case linked customer |
+   | CLOSED_CARD      | ClosedCase        | Card              | Case linked card     |
+   | CLOSED_TX        | ClosedCase        | Transaction       | Case linked txn      |
+   | CASE_TX          | InvestigationCase | Transaction       | Investigation trigger|
+   | CASE_EVIDENCE    | InvestigationCase | CaseEvidence      | Evidence for case    |
+   +------------------+-------------------+-------------------+----------------------+
+
+
+4.4 INVESTIGATION STATE MACHINE
+--------------------------------------------------------------------------------
+
+   +------+--------------------+------------------------------------------------+
+   | Step | State              | Description                                    |
+   +------+--------------------+------------------------------------------------+
+   |   1  | Trigger            | Receive flagged transaction ID                 |
+   |   2  | TransactionContext | Fetch customer, device, and peer transactions  |
+   |   3  | CustomerWindow     | Get velocity, amount patterns, region baseline |
+   |   4  | ProfileNeighbors   | Find customers sharing same device fingerprint |
+   |   5  | CaseMemory         | Retrieve prior closed cases for customer/card  |
+   |   6  | PatternEvidence    | Aggregate fraud motifs and evidence signals    |
+   |   7  | RiskAndConfidence  | Compute risk probability and confidence score  |
+   |   8  | EvidenceRequest    | Request external confirmation if needed        |
+   |   9  | Reassessment       | Update risk after new evidence arrives         |
+   |  10  | PolicyGate         | Route to auto / L1 / L2 approval              |
+   |  11  | CaseWrite          | Persist case, evidence, links to graph and DB  |
+   +------+--------------------+------------------------------------------------+
+
+
+4.5 INSTALLED GSQL QUERIES
+--------------------------------------------------------------------------------
+
+   +---------------------------+----------------------------------------------+
+   | Query Name                | Purpose                                      |
+   +---------------------------+----------------------------------------------+
+   | hh_transaction_context    | Fetch customer and device peers for a txn    |
+   | hh_customer_window        | Get velocity and pattern in a time window    |
+   | hh_profile_neighbors      | Find customers sharing a device fingerprint  |
+   | hh_prior_cases            | Retrieve prior closed cases for a customer   |
+   | hh_case_transactions      | Get transactions in a historical closed case |
+   +---------------------------+----------------------------------------------+
+
+
+4.6 DATASET DETAILS
+--------------------------------------------------------------------------------
+
+   +-------------------+-----------------------------------+
+   | Attribute         | Details                           |
+   +-------------------+-----------------------------------+
+   | Source            | HHGOA IEEE Dataset                |
+   | Transactions      | 590,742 records                   |
+   | Identity Rows     | 144,432 customer records          |
+   | Closed Cases      | 5,565 historical fraud cases      |
+   | Benchmark Cases   | 20 trigger cases (HHG-001 to 020) |
+   +-------------------+-----------------------------------+
+
+
+4.7 KEY DESIGN PRINCIPLES
+--------------------------------------------------------------------------------
+
+   (a) No Hallucinated Edges
+       The AI/LLM cannot invent relationships. All graph edges come from
+       verified source data only.
+
+   (b) Evidence-First Decisions
+       Every proposed action is backed by cited entity IDs and specific
+       query references.
+
+   (c) Human-in-the-Loop
+       All high-risk actions require explicit analyst approval before
+       any execution.
+
+   (d) Reproducibility
+       All 20 benchmark answers are fully reproducible from the supplied
+       CSV dataset.
+
+   (e) Transparency
+       Risk scores and confidence values are clearly labeled as heuristics,
+       not statistically calibrated ground truth.
+
+
+================================================================================
